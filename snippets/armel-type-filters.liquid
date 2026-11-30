@@ -1,0 +1,133 @@
+{%- comment -%}
+  Product-type filters for the all-products collection only.
+  Types come from the live collection. Links use Shopify's product-type filter.
+{%- endcomment -%}
+{%- if collection.handle == 'all' -%}
+  {%- liquid
+    assign type_filter = blank
+    for filter in collection.filters
+      if filter.param_name == 'filter.p.product_type'
+        assign type_filter = filter
+        break
+      endif
+    endfor
+  -%}
+  {%- if type_filter != blank or collection.all_types.size > 0 -%}
+    <nav class="armel-types" aria-label="{% if localization.language.iso_code == 'en' %}Product type{% else %}Typ produktu{% endif %}" {% if type_filter == blank %}data-armel-type-fallback{% endif %}>
+      <a class="armel-types__link" href="{{ collection.url }}" {% if type_filter == blank or type_filter.active_values.size == 0 %}data-armel-type-all{% endif %} {% if type_filter != blank and type_filter.active_values.size == 0 %}aria-current="page"{% endif %}>
+        {%- if localization.language.iso_code == 'en' %}All{% else %}Vše{% endif -%}
+      </a>
+      {%- if type_filter != blank -%}
+        {%- for value in type_filter.values -%}
+          <a
+            class="armel-types__link"
+            href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+            {% if value.active %}aria-current="page"{% endif %}
+          >{{ value.label | escape }}</a>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for type in collection.all_types -%}
+          {%- if type != blank -%}
+            <a
+              class="armel-types__link"
+              href="{{ collection.url }}?filter.p.product_type={{ type | url_param_escape }}"
+              data-armel-type="{{ type | escape }}"
+            >{{ type | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </nav>
+    <script>
+      (function () {
+        function start() {
+          var params = new URLSearchParams(window.location.search);
+          var wanted = params.get('filter.p.product_type');
+          var nav = document.querySelector('.armel-types');
+          if (!nav) return;
+          if (wanted) {
+            nav.querySelectorAll('[data-armel-type]').forEach(function (link) {
+              if (link.getAttribute('data-armel-type') === wanted) link.setAttribute('aria-current', 'page');
+              else link.removeAttribute('aria-current');
+            });
+            var all = nav.querySelector('[data-armel-type-all]');
+            if (all) all.removeAttribute('aria-current');
+          } else {
+            var allLink = nav.querySelector('[data-armel-type-all]');
+            if (allLink && !nav.querySelector('[aria-current="page"]')) allLink.setAttribute('aria-current', 'page');
+          }
+          if (!wanted || !nav.hasAttribute('data-armel-type-fallback')) return;
+          var grid = document.getElementById('ResultsList');
+          if (!grid) return;
+          function apply() {
+            grid.querySelectorAll('[data-product-type]').forEach(function (item) {
+              item.hidden = item.getAttribute('data-product-type') !== wanted;
+            });
+          }
+          apply();
+          if ('MutationObserver' in window) {
+            new MutationObserver(apply).observe(grid, { childList: true, subtree: true });
+          }
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+        else start();
+      })();
+    </script>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .armel-types {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    margin: 0;
+    padding: 4px var(--page-margin) 28px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .armel-types {
+      grid-column: var(--centered);
+      padding-inline: 0;
+    }
+  }
+
+  .product-grid__item[hidden] {
+    display: none !important;
+  }
+
+  .armel-products-filters {
+    display: none;
+  }
+
+  .armel-types__link {
+    color: #7d3031;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+    text-decoration: none;
+    text-transform: uppercase;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 5px;
+  }
+
+  .armel-types__link[aria-current='page'] {
+    border-bottom-color: #7d3031;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .armel-types__link:hover {
+      border-bottom-color: #7d3031;
+    }
+  }
+
+  .armel-types__link:active {
+    transform: scale(0.97);
+  }
+
+  .armel-types__link:focus-visible {
+    outline: 2px solid #7d3031;
+    outline-offset: 3px;
+  }
+{% endstylesheet %}
