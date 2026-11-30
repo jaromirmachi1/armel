@@ -11,7 +11,7 @@
 
 {%- liquid
   assign type_laptop = 'Laptop obaly' | url_param_escape
-  assign type_accessories = 'Doplňky' | url_param_escape
+  assign type_accessories = 'Obal na balzám/zapalovač' | replace: '/', '___SLASH___' | url_param_escape | replace: '___SLASH___', '/'
   assign type_journal = 'Leather journal' | url_param_escape
 -%}
 {%- capture armel_catalog -%}
@@ -23,6 +23,7 @@
   {%- liquid
     assign mega_tags = 'laptop-obaly,obaly-na-balzam,obaly-na-denik' | split: ','
     assign mega_titles = 'Laptop obaly,Doplňky,Leather journal' | split: ','
+    assign mega_filter_types = 'Laptop obaly|Obal na balzám/zapalovač|Leather journal' | split: '|'
     assign mega_title_keys = 'mega.laptop,mega.accessories,mega.journal' | split: ','
     assign mega_handles = 'kozena-pouzdra,doplnky,zapisniky' | split: ','
   -%}
@@ -36,7 +37,7 @@
         {%- if mega_col != blank and mega_col.products_count > 0 -%}
           {%- assign mega_title = mega_col.title | escape -%}
         {%- endif -%}
-        {%- assign mega_type = mega_titles[mega_i] | url_param_escape -%}
+        {%- assign mega_type = mega_filter_types[mega_i] | replace: '/', '___SLASH___' | url_param_escape | replace: '___SLASH___', '/' -%}
         {%- assign mega_href = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: mega_type -%}
         <a
           href="{{ mega_href }}"
@@ -53,7 +54,7 @@
       {%- if mega_col != blank and mega_col.products_count > 0 -%}
         {%- assign mega_from_collection = true -%}
       {%- endif -%}
-      {%- assign mega_type = mega_titles[mega_i] | url_param_escape -%}
+      {%- assign mega_type = mega_filter_types[mega_i] | replace: '/', '___SLASH___' | url_param_escape | replace: '___SLASH___', '/' -%}
       {%- assign mega_href = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: mega_type -%}
       <div class="armel-mega__pane" role="tabpanel" data-mega-grid="{{ mega_i }}" {% unless forloop.first %}hidden{% endunless %}>
         <div class="armel-mega__grid">
