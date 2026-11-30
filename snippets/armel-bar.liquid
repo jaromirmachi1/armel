@@ -9,10 +9,15 @@
   endif
 -%}
 
+{%- liquid
+  assign type_laptop = 'Laptop obaly' | url_param_escape
+  assign type_accessories = 'Doplňky' | url_param_escape
+  assign type_journal = 'Leather journal' | url_param_escape
+-%}
 {%- capture armel_catalog -%}
-      <li><a href="{{ routes.all_products_collection_url }}">{{ 'armel.mega.laptop' | t }}</a></li>
-      <li><a href="{{ routes.all_products_collection_url }}">{{ 'armel.mega.accessories' | t }}</a></li>
-      <li><a href="{{ routes.all_products_collection_url }}">{{ 'armel.mega.journal' | t }}</a></li>
+      <li><a href="{{ routes.all_products_collection_url }}?filter.p.product_type={{ type_laptop }}">{{ 'armel.mega.laptop' | t }}</a></li>
+      <li><a href="{{ routes.all_products_collection_url }}?filter.p.product_type={{ type_accessories }}">{{ 'armel.mega.accessories' | t }}</a></li>
+      <li><a href="{{ routes.all_products_collection_url }}?filter.p.product_type={{ type_journal }}">{{ 'armel.mega.journal' | t }}</a></li>
 {%- endcapture -%}
 {%- capture armel_mega -%}
   {%- liquid
@@ -31,7 +36,8 @@
         {%- if mega_col != blank and mega_col.products_count > 0 -%}
           {%- assign mega_title = mega_col.title | escape -%}
         {%- endif -%}
-        {%- assign mega_href = routes.all_products_collection_url | append: '?filter.p.tag=' | append: mega_tag -%}
+        {%- assign mega_type = mega_titles[mega_i] | url_param_escape -%}
+        {%- assign mega_href = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: mega_type -%}
         <a
           href="{{ mega_href }}"
           role="tab"
@@ -47,7 +53,8 @@
       {%- if mega_col != blank and mega_col.products_count > 0 -%}
         {%- assign mega_from_collection = true -%}
       {%- endif -%}
-      {%- assign mega_href = routes.all_products_collection_url | append: '?filter.p.tag=' | append: mega_tag -%}
+      {%- assign mega_type = mega_titles[mega_i] | url_param_escape -%}
+      {%- assign mega_href = routes.all_products_collection_url | append: '?filter.p.product_type=' | append: mega_type -%}
       <div class="armel-mega__pane" role="tabpanel" data-mega-grid="{{ mega_i }}" {% unless forloop.first %}hidden{% endunless %}>
         <div class="armel-mega__grid">
           {%- assign mega_shown = 0 -%}
